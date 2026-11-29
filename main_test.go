@@ -84,3 +84,40 @@ func TestCafeCount(t *testing.T) {
 		assert.Equal(t, v.want, res, "count=%d", v.count)
 	}
 }
+
+func TestCafeSearch(t *testing.T) {
+	handler := http.HandlerFunc(mainHandle)
+
+	requests := []struct {
+		search    string
+		wantCount int
+	}{
+		{"search=фасоль", 0},
+		{"search=кофе", 2},
+		{"search=вилка", 1},
+	}
+
+	for _, v := range requests {
+		url := fmt.Sprintf("/cafe?city=moscow&%s", v.search)
+		response := httptest.NewRecorder()
+		request := httptest.NewRequest("GET", url, nil)
+
+		handler.ServeHTTP(response, request)
+
+		require.Equal(t, http.StatusOK, response.Code)
+		body := strings.TrimSpace(response.Body.String())
+
+		var cafes []string
+		if body != "" {
+			cafes = strings.Split(body, ",")
+		}
+		assert.Equal(t, v.wantCount, len(cafes), "search=%s", v.search)
+
+		searchWord := strings.TrimPrefix(v.search, "search=")
+
+		for _, cafe := range cafes {
+			assert.True(t, strings.Contains(strings.ToLower(cafe), strings.ToLower(searchWord)),
+				"кафе %q не содержит %q", cafe, searchWord)
+		}
+	}
+}
