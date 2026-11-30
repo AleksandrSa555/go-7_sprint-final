@@ -116,7 +116,7 @@ func TestCafeSearch(t *testing.T) {
 		searchWord := strings.TrimPrefix(v.search, "search=")
 
 		for _, cafe := range cafes {
-			assert.True(t, strings.Contains(strings.ToLower(cafe), strings.ToLower(searchWord)),
+			assert.Contains(t, strings.ToLower(cafe), strings.ToLower(searchWord),
 				"кафе %q не содержит %q", cafe, searchWord)
 		}
 	}
